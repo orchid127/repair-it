@@ -1,0 +1,18 @@
+## .NET
+bin/
+obj/
+*.user
+
+## Rider / IntelliJ
+.idea/
+
+## VS Code
+.vscode/*
+!.vscode/launch.json
+!.vscode/tasks.json
+
+## OS
+.DS_Store
+
+## Local SQLite databases (legacy, no longer used — kept only to ignore stray files)
+*.db

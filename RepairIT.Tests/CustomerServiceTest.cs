@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using RepairIT.CatalogService;
 using RepairIT.CustomersService;
 using RepairIT.Shared;
 

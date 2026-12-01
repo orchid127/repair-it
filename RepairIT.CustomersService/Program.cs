@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using RepairIT.CatalogService;
 using RepairIT.CustomersService;
-using RepairIT.Shared;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,15 +10,8 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-var dbPath = Path.GetFullPath(
-    Path.Combine(
-        builder.Environment.ContentRootPath,
-        "../RepairIT.Shared/repairitinfo.db"
-    )
-);
-
 builder.Services.AddDbContext<RepairITDbContext>(options =>
-    options.UseSqlite($"Data Source={dbPath}")
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))
 );
 
 builder.Services.AddScoped<ICustomerService, CustomerService>();
