@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("RepairIT.AuthentificationService")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+882a6e3c68dec4f01c2b239f9c4502dcd5f7c30a")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6379edccf171cc453c57164a8cf8197d56b30ac6")]
 [assembly: System.Reflection.AssemblyProductAttribute("RepairIT.AuthentificationService")]
 [assembly: System.Reflection.AssemblyTitleAttribute("RepairIT.AuthentificationService")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

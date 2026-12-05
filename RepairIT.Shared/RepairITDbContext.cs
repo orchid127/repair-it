@@ -19,6 +19,3 @@ public class RepairITDbContext : DbContext
         }
     }
 }
-
-// note to self : use the following command when updating dbcontext
-// dotnet ef migrations add InitialCreate     --project RepairIT.Shared     --startup-project RepairIT.CustomerService     --context RepairITDbContext
