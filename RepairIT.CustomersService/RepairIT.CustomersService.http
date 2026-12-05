@@ -1,0 +1,11 @@
+@RepairIT.CustomersService_HostAddress = http://localhost:5253
+
+GET {{RepairIT.CustomersService_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+GET {{RepairIT.CustomersService_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
