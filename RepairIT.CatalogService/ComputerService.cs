@@ -43,8 +43,6 @@ public class ComputerService : IComputerService
             computer.Stock = stock ?? computer.Stock;
 
             _context.SaveChanges();
-
-            return computer;
         }
 
         return computer;
