@@ -1,3 +1,4 @@
+using RepairIT.CatalogService;
 using RepairIT.Shared;
 
 namespace RepairIT.CustomersService;
