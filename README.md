@@ -8,9 +8,10 @@ La solution `RepairIT.slnx` regroupe :
 
 | Projet | Type | Rôle |
 |---|---|---|
-| `RepairIT.Shared` | classlib | Modèles partagés (`Computer`, `User`, `Reparation`) et enums métier |
+| `RepairIT.Shared` | classlib | Modèles partagés (`Computer`, `User`, `Reparation`, `Customer`) et enums métier |
 | `RepairIT.CatalogService` | webapi | CRUD des ordinateurs (catalogue) + `RepairITDbContext` (EF Core) |
 | `RepairIT.UsersService` | webapi | Gestion des utilisateurs internes (gestionnaires / administrateurs) |
+| `RepairIT.CustomersService` | webapi | Gestion des clients externes |
 | `RepairIT.RepairService` | webapi | Gestion des réparations (enregistrement, clôture, archivage) |
 | `RepairIT.SalesService` | webapi | Gestion des ventes *(à venir)* |
 | `RepairIT.AuthentificationService` | webapi | Authentification *(à venir, Keycloak)* |
@@ -36,6 +37,7 @@ Computer      { Id, Name, Brand, State, Stock }
 User          { Id, UserId_Keycloak, FirstName, LastName, UserRole, IsActivated }
 Reparation    { Id, DateDepot, DateCloture, Statut, Type, Montant, IsArchived,
                 ClientId -> Customer, OrdinateurId -> Computer, UtilisateurId -> User }
+Customer      { Id, FirstName, LastName, PhoneNumber, Address }
 ```
 
 Enums :
@@ -59,7 +61,7 @@ Deux façons d'avoir une base disponible en local :
    ```bash
    docker compose up -d postgres
    ```
-   ⚠️ Si un PostgreSQL tourne déjà nativement sur votre machine sur le port 5432, il occupera ce port avant le conteneur Docker — utilisez alors l'option 1.
+   Si un PostgreSQL tourne déjà nativement sur votre machine sur le port 5432, il occupera ce port avant le conteneur Docker — utilisez alors l'option 1.
 
 La chaîne de connexion est définie dans `appsettings.json` de chaque service (`ConnectionStrings:DefaultConnection`), et peut être surchargée par variable d'environnement (`ConnectionStrings__DefaultConnection`) ou user-secrets sans toucher au code.
 
