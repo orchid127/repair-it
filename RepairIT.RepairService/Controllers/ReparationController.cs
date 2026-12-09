@@ -32,35 +32,35 @@ public class ReparationController : ControllerBase
     }
 
     [HttpPost]
-    public IActionResult EnregistrerReparation(TypeDeReparation type, decimal montant, int clientId, int ordinateurId, int utilisateurId)
+    public IActionResult SaveReparation(RepairType type, decimal price, int customerId, int computerId, int userId)
     {
-        Reparation newReparation = _reparationService.EnregistrerReparation(type, montant, clientId, ordinateurId, utilisateurId);
-        _logger.LogInformation("Reparation #{ReparationId} enregistree", newReparation.Id);
+        Reparation newReparation = _reparationService.SaveReparation(type, price, customerId, computerId, userId);
+        _logger.LogInformation("Reparation #{ReparationId} saved", newReparation.Id);
 
         var location = Url.Action(nameof(GetReparationById), new { id = newReparation.Id }) ?? $"/{newReparation.Id}";
         return Created(location, newReparation);
     }
 
-    [HttpPut("{id}/statut")]
-    public IActionResult ChangerStatut(int id, StatutReparation statut)
+    [HttpPut("{id}/status")]
+    public IActionResult ChangeStatus(int id, RepairStatus status)
     {
-        Reparation? reparation = _reparationService.ChangerStatutReparation(id, statut);
+        Reparation? reparation = _reparationService.ChangeReparationStatus(id, status);
         if (reparation == null)
         {
             return NotFound();
         }
 
-        _logger.LogInformation("Reparation #{ReparationId} passee au statut {Statut}", reparation.Id, reparation.Statut);
+        _logger.LogInformation("Reparation #{ReparationId} has now the status {Statut}", reparation.Id, reparation.Status);
         return NoContent();
     }
 
-    [HttpPut("{id}/cloturer")]
-    public IActionResult Cloturer(int id, StatutReparation statutFinal)
+    [HttpPut("{id}/completed")]
+    public IActionResult CompleteReparation(int id, RepairStatus finalStatus)
     {
         Reparation? reparation;
         try
         {
-            reparation = _reparationService.CloturerReparation(id, statutFinal);
+            reparation = _reparationService.CompleteReparation(id, finalStatus);
         }
         catch (ArgumentException ex)
         {
@@ -72,20 +72,20 @@ public class ReparationController : ControllerBase
             return NotFound();
         }
 
-        _logger.LogInformation("Reparation #{ReparationId} cloturee avec le statut {Statut}", reparation.Id, reparation.Statut);
+        _logger.LogInformation("Reparation #{ReparationId} completed with status {Statut}", reparation.Id, reparation.Status);
         return NoContent();
     }
 
-    [HttpPut("{id}/archiver")]
-    public IActionResult Archiver(int id)
+    [HttpPut("{id}/archived")]
+    public IActionResult Archive(int id)
     {
-        Reparation? reparation = _reparationService.ArchiverReparation(id);
+        Reparation? reparation = _reparationService.ArchiveReparation(id);
         if (reparation == null)
         {
             return NotFound();
         }
 
-        _logger.LogInformation("Reparation #{ReparationId} archivee", reparation.Id);
+        _logger.LogInformation("Reparation #{ReparationId} archived", reparation.Id);
         return NoContent();
     }
 }

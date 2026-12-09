@@ -4,10 +4,10 @@ namespace RepairIT.RepairService;
 
 public interface IReparationService
 {
-    public Reparation EnregistrerReparation(TypeDeReparation type, decimal montant, int clientId, int ordinateurId, int utilisateurId);
+    public Reparation SaveReparation(RepairType type, decimal price, int customerId, int computerId, int userId);
     public List<Reparation> ListReparations(bool includeArchived = false);
     public Reparation? FindReparationById(int id);
-    public Reparation? ChangerStatutReparation(int id, StatutReparation statut);
-    public Reparation? CloturerReparation(int id, StatutReparation statutFinal);
-    public Reparation? ArchiverReparation(int id);
+    public Reparation? ChangeReparationStatus(int id, RepairStatus status);
+    public Reparation? CompleteReparation(int id, RepairStatus finalStatus);
+    public Reparation? ArchiveReparation(int id);
 }

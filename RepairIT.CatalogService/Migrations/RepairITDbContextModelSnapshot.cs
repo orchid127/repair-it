@@ -80,40 +80,40 @@ namespace RepairIT.CatalogService.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<int>("ClientId")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime?>("DateCloture")
+                    b.Property<DateTime?>("CompletionDate")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<DateTime>("DateDepot")
+                    b.Property<int>("ComputerId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("CustomerId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("DropOffDate")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<bool>("IsArchived")
                         .HasColumnType("boolean");
 
-                    b.Property<decimal>("Montant")
+                    b.Property<decimal>("Price")
                         .HasColumnType("numeric");
 
-                    b.Property<int>("OrdinateurId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("Statut")
+                    b.Property<int>("Status")
                         .HasColumnType("integer");
 
                     b.Property<int>("Type")
                         .HasColumnType("integer");
 
-                    b.Property<int>("UtilisateurId")
+                    b.Property<int>("UserId")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ClientId");
+                    b.HasIndex("ComputerId");
 
-                    b.HasIndex("OrdinateurId");
+                    b.HasIndex("CustomerId");
 
-                    b.HasIndex("UtilisateurId");
+                    b.HasIndex("UserId");
 
                     b.ToTable("Reparations");
                 });
@@ -149,29 +149,29 @@ namespace RepairIT.CatalogService.Migrations
 
             modelBuilder.Entity("RepairIT.Shared.Reparation", b =>
                 {
-                    b.HasOne("RepairIT.Shared.Customer", "Client")
+                    b.HasOne("RepairIT.Shared.Computer", "Computer")
                         .WithMany()
-                        .HasForeignKey("ClientId")
+                        .HasForeignKey("ComputerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("RepairIT.Shared.Computer", "Ordinateur")
+                    b.HasOne("RepairIT.Shared.Customer", "Customer")
                         .WithMany()
-                        .HasForeignKey("OrdinateurId")
+                        .HasForeignKey("CustomerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("RepairIT.Shared.User", "Utilisateur")
+                    b.HasOne("RepairIT.Shared.User", "User")
                         .WithMany()
-                        .HasForeignKey("UtilisateurId")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("Client");
+                    b.Navigation("Computer");
 
-                    b.Navigation("Ordinateur");
+                    b.Navigation("Customer");
 
-                    b.Navigation("Utilisateur");
+                    b.Navigation("User");
                 });
 #pragma warning restore 612, 618
         }

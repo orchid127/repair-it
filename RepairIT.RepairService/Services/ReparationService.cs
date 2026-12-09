@@ -5,11 +5,11 @@ namespace RepairIT.RepairService;
 
 public class ReparationService : IReparationService
 {
-    private static readonly StatutReparation[] StatutsDeCloture =
+    private static readonly RepairStatus[] StatutsDeCloture =
     [
-        StatutReparation.Termine,
-        StatutReparation.Livre,
-        StatutReparation.Annule
+        RepairStatus.Completed,
+        RepairStatus.Delivered,
+        RepairStatus.Cancelled
     ];
 
     private readonly RepairITDbContext _context;
@@ -19,15 +19,15 @@ public class ReparationService : IReparationService
         _context = context;
     }
 
-    public Reparation EnregistrerReparation(TypeDeReparation type, decimal montant, int clientId, int ordinateurId, int utilisateurId)
+    public Reparation SaveReparation(RepairType type, decimal price, int customerId, int computerId, int userId)
     {
         Reparation newReparation = new Reparation
         {
             Type = type,
-            Montant = montant,
-            ClientId = clientId,
-            OrdinateurId = ordinateurId,
-            UtilisateurId = utilisateurId
+            Price = price,
+            CustomerId = customerId,
+            ComputerId = computerId,
+            UserId = userId
         };
 
         _context.Reparations.Add(newReparation);
@@ -47,39 +47,39 @@ public class ReparationService : IReparationService
         return _context.Reparations.Find(id);
     }
 
-    public Reparation? ChangerStatutReparation(int id, StatutReparation statut)
+    public Reparation? ChangeReparationStatus(int id, RepairStatus status)
     {
         Reparation? reparation = FindReparationById(id);
 
         if (reparation != null)
         {
-            reparation.Statut = statut;
+            reparation.Status = status;
             _context.SaveChanges();
         }
 
         return reparation;
     }
 
-    public Reparation? CloturerReparation(int id, StatutReparation statutFinal)
+    public Reparation? CompleteReparation(int id, RepairStatus finalStatus)
     {
-        if (!StatutsDeCloture.Contains(statutFinal))
+        if (!StatutsDeCloture.Contains(finalStatus))
         {
-            throw new ArgumentException($"'{statutFinal}' n'est pas un statut de clôture valide.", nameof(statutFinal));
+            throw new ArgumentException($"'{finalStatus}' n'est pas un statut de clôture valide.", nameof(finalStatus));
         }
 
         Reparation? reparation = FindReparationById(id);
 
         if (reparation != null)
         {
-            reparation.Statut = statutFinal;
-            reparation.DateCloture = DateTime.UtcNow;
+            reparation.Status = finalStatus;
+            reparation.CompletionDate = DateTime.UtcNow;
             _context.SaveChanges();
         }
 
         return reparation;
     }
 
-    public Reparation? ArchiverReparation(int id)
+    public Reparation? ArchiveReparation(int id)
     {
         Reparation? reparation = FindReparationById(id);
 

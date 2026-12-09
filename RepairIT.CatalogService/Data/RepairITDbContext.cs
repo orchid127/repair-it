@@ -12,21 +12,21 @@ public class RepairITDbContext(DbContextOptions<RepairITDbContext> options) : Db
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Reparation>()
-            .HasOne(r => r.Ordinateur)
+            .HasOne(r => r.Computer)
             .WithMany()
-            .HasForeignKey(r => r.OrdinateurId)
+            .HasForeignKey(r => r.ComputerId)
             .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<Reparation>()
-            .HasOne(r => r.Utilisateur)
+            .HasOne(r => r.User)
             .WithMany()
-            .HasForeignKey(r => r.UtilisateurId)
+            .HasForeignKey(r => r.UserId)
             .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<Reparation>()
-            .HasOne(r => r.Client)
+            .HasOne(r => r.Customer)
             .WithMany()
-            .HasForeignKey(r => r.ClientId)
+            .HasForeignKey(r => r.CustomerId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -25,11 +25,11 @@ public class ReparationServiceTest
         ReparationService service = new ReparationService(context);
 
         // Act
-        Reparation newReparation = service.EnregistrerReparation(TypeDeReparation.Diagnostic, 49.90m, clientId: 1, ordinateurId: 1, utilisateurId: 1);
+        Reparation newReparation = service.SaveReparation(RepairType.Diagnostic, 49.90m, customerId: 1, computerId: 1, userId: 1);
 
         // Assert
         Assert.NotNull(newReparation);
-        Assert.Equal(StatutReparation.EnAttente, newReparation.Statut);
+        Assert.Equal(RepairStatus.Pending, newReparation.Status);
         Assert.Contains(context.Reparations, r => r.Id == newReparation.Id);
     }
 
@@ -39,8 +39,8 @@ public class ReparationServiceTest
         // Arrange
         RepairITDbContext context = CreateContext();
         ReparationService service = new ReparationService(context);
-        Reparation reparation = service.EnregistrerReparation(TypeDeReparation.ChangementSSD, 120m, 1, 1, 1);
-        service.ArchiverReparation(reparation.Id);
+        Reparation reparation = service.SaveReparation(RepairType.SSDReplacement, 120m, 1, 1, 1);
+        service.ArchiveReparation(reparation.Id);
 
         // Act
         List<Reparation> reparations = service.ListReparations();
@@ -55,15 +55,15 @@ public class ReparationServiceTest
         // Arrange
         RepairITDbContext context = CreateContext();
         ReparationService service = new ReparationService(context);
-        Reparation reparation = service.EnregistrerReparation(TypeDeReparation.NettoyageComplet, 30m, 1, 1, 1);
+        Reparation reparation = service.SaveReparation(RepairType.FullCleaning, 30m, 1, 1, 1);
 
         // Act
-        Reparation? cloturee = service.CloturerReparation(reparation.Id, StatutReparation.Livre);
+        Reparation? completedReparation = service.CompleteReparation(reparation.Id, RepairStatus.Delivered);
 
         // Assert
-        Assert.NotNull(cloturee);
-        Assert.Equal(StatutReparation.Livre, cloturee!.Statut);
-        Assert.NotNull(cloturee.DateCloture);
+        Assert.NotNull(completedReparation);
+        Assert.Equal(RepairStatus.Delivered, completedReparation!.Status);
+        Assert.NotNull(completedReparation.CompletionDate);
     }
 
     [Fact]
@@ -72,10 +72,10 @@ public class ReparationServiceTest
         // Arrange
         RepairITDbContext context = CreateContext();
         ReparationService service = new ReparationService(context);
-        Reparation reparation = service.EnregistrerReparation(TypeDeReparation.Diagnostic, 10m, 1, 1, 1);
+        Reparation reparation = service.SaveReparation(RepairType.Diagnostic, 10m, 1, 1, 1);
 
         // Act & Assert
-        Assert.Throws<ArgumentException>(() => service.CloturerReparation(reparation.Id, StatutReparation.EnCours));
+        Assert.Throws<ArgumentException>(() => service.CompleteReparation(reparation.Id, RepairStatus.InProgress));
     }
 
     [Fact]
@@ -86,9 +86,9 @@ public class ReparationServiceTest
         ReparationService service = new ReparationService(context);
 
         // Act
-        Reparation? archivee = service.ArchiverReparation(1);
+        Reparation? archived = service.ArchiveReparation(1);
 
         // Assert
-        Assert.Null(archivee);
+        Assert.Null(archived);
     }
 }
