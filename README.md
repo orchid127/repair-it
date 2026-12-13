@@ -13,7 +13,7 @@ La solution `RepairIT.slnx` regroupe :
 | `RepairIT.UsersService` | webapi | Gestion des utilisateurs internes (gestionnaires / administrateurs) |
 | `RepairIT.CustomersService` | webapi | Gestion des clients externes |
 | `RepairIT.RepairService` | webapi | Gestion des réparations (enregistrement, clôture, archivage) |
-| `RepairIT.SalesService` | webapi | Gestion des ventes *(à venir)* |
+| `RepairIT.SalesService` | webapi | Gestion des ventes (enregistrement, historique, chiffre d'affaires, top produits, statistiques) |
 | `RepairIT.AuthentificationService` | webapi | Authentification *(à venir, Keycloak)* |
 | `RepairIT.Client` | Blazor WASM | Interface front *(à venir)* |
 | `RepairIT.Tests` | xUnit | Tests unitaires des services (EF Core InMemory) |
@@ -38,6 +38,8 @@ User          { Id, UserId_Keycloak, FirstName, LastName, UserRole, IsActivated 
 Reparation    { Id, DateDepot, DateCloture, Statut, Type, Montant, IsArchived,
                 ClientId -> Customer, OrdinateurId -> Computer, UtilisateurId -> User }
 Customer      { Id, FirstName, LastName, PhoneNumber, Address }
+Sale          { Id, SaleDate, Amount,
+                CustomerId -> Customer, UserId -> User, ComputerId -> Computer }
 ```
 
 Enums :
@@ -45,6 +47,25 @@ Enums :
 - `Role` : Administrator, Manager
 - `TypeDeReparation` : Diagnostic, ReinstallationWindows, NettoyageComplet, ChangementEcran, ChangementSSD, ChangementRAM, ChangementBatterie, SuppressionVirus, RecuperationDonnees
 - `StatutReparation` : EnAttente, Diagnostic, EnCours, Termine, Livre, Annule
+
+## Gestion des ventes
+
+`RepairIT.SalesService` expose les fonctionnalités métier de la gestion des ventes, sous `/api/sales` :
+
+| Fonctionnalité | Endpoint |
+|---|---|
+| Enregistrer une vente | `POST /api/sales?customerId=&userId=&computerId=&amount=` |
+| Historique des ventes | `GET /api/sales` |
+| Détail d'une vente | `GET /api/sales/{id}` |
+| Afficher le chiffre d'affaires | `GET /api/sales/revenue?from=&to=` |
+| Exporter le chiffre d'affaires (CSV) | `GET /api/sales/revenue/export?from=&to=` |
+| Afficher le top des produits vendus | `GET /api/sales/top-products?top=` |
+| Exporter le top des produits vendus (CSV) | `GET /api/sales/top-products/export?top=` |
+| Statistiques de ventes (tableau de bord) | `GET /api/sales/statistics` |
+
+L'enregistrement d'une vente vérifie que l'ordinateur existe et qu'il est en stock (`Computer.Stock`), puis décrémente le stock de 1. Le nombre de produits affichés par défaut pour le top des ventes est paramétrable via `SalesSettings:DefaultTopProductsCount` dans `appsettings.json`.
+
+Le service est entièrement asynchrone (`async`/`await`) et s'appuie sur LINQ (EF Core côté base de données, puis `GroupBy`/`Sum`/`Average` en mémoire pour agréger le top des produits et les statistiques).
 
 ## Base de données : PostgreSQL
 
@@ -80,6 +101,7 @@ Chaque service se lance indépendamment :
 dotnet run --project RepairIT.CatalogService    # http://localhost:5146
 dotnet run --project RepairIT.UsersService      # http://localhost:5051
 dotnet run --project RepairIT.RepairService     # http://localhost:5148
+dotnet run --project RepairIT.SalesService      # http://localhost:5007
 ```
 
 Dans Rider / IntelliJ : ouvrir `RepairIT.slnx`, puis lancer les projets voulus (une "Compound Run Configuration" permet de démarrer plusieurs services en une seule fois).
@@ -97,4 +119,5 @@ Les services sont testés avec EF Core InMemory (xUnit), sans dépendance à une
 - **Injection de dépendances** : chaque service déclare son `DbContext` et ses services métier via `builder.Services.AddDbContext<>()` / `AddScoped<>()` dans `Program.cs`.
 - **Logging** : `ILogger<T>` est injecté dans les controllers pour tracer les opérations (création, modification, suppression, clôture, archivage…).
 - **Configuration** : chaînes de connexion et paramètres applicatifs passent par `IConfiguration` / `appsettings.json`, jamais en dur dans le code.
+- **Async/Await et LINQ** : `RepairIT.SalesService` est écrit intégralement en asynchrone (`Task`/`async`/`await` sur toutes les méthodes de `ISaleService` et les actions du contrôleur) et utilise LINQ (`Where`, `GroupBy`, `Sum`, `Average`, `OrderByDescending`) pour calculer le chiffre d'affaires, le top des produits vendus et les statistiques de ventes.
 - **Suppression de SQLite** : l'ancienne base `repairitinfo.db` et les migrations associées ont été supprimées ; `RepairITDbContext` n'a plus de configuration de secours (`OnConfiguring`) — il doit être configuré par injection de dépendances (PostgreSQL en exécution normale, InMemory dans les tests).
