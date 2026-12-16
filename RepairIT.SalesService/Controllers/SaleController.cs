@@ -86,7 +86,7 @@ public class SaleController : ControllerBase
     public async Task<IActionResult> GetTopProducts([FromQuery] int top = 0)
     {
         int defaultTop = _config.GetValue("SalesSettings:DefaultTopProductsCount", 5);
-        List<TopProductDto> topProducts = await _saleService.GetTopProductsAsync(top > 0 ? top : defaultTop);
+        List<TopProductRecord> topProducts = await _saleService.GetTopProductsAsync(top > 0 ? top : defaultTop);
         return Ok(topProducts);
     }
 
@@ -94,11 +94,11 @@ public class SaleController : ControllerBase
     public async Task<IActionResult> ExportTopProducts([FromQuery] int top = 0)
     {
         int defaultTop = _config.GetValue("SalesSettings:DefaultTopProductsCount", 5);
-        List<TopProductDto> topProducts = await _saleService.GetTopProductsAsync(top > 0 ? top : defaultTop);
+        List<TopProductRecord> topProducts = await _saleService.GetTopProductsAsync(top > 0 ? top : defaultTop);
 
         StringBuilder csv = new StringBuilder();
         csv.AppendLine("OrdinateurId,Nom,QuantiteVendue,ChiffreAffaires");
-        foreach (TopProductDto product in topProducts)
+        foreach (TopProductRecord product in topProducts)
         {
             csv.AppendLine(string.Create(CultureInfo.InvariantCulture,
                 $"{product.ComputerId},{product.ComputerName},{product.QuantitySold},{product.Revenue}"));
@@ -111,7 +111,14 @@ public class SaleController : ControllerBase
     [HttpGet("statistics")]
     public async Task<IActionResult> GetStatistics()
     {
-        SalesStatisticsDto statistics = await _saleService.GetSalesStatisticsAsync();
+        SalesStatisticsRecord statistics = await _saleService.GetSalesStatisticsAsync();
         return Ok(statistics);
+    }
+
+    [HttpGet("history")]
+    public async Task<IActionResult> RenvoyerHistorique()
+    {
+        var history = await _saleService.GetSalesHistoryAsync();
+        return Ok(history);
     }
 }

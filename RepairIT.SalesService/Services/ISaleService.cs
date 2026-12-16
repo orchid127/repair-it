@@ -8,6 +8,7 @@ public interface ISaleService
     Task<List<Sale>> GetSalesHistoryAsync();
     Task<Sale?> FindSaleByIdAsync(int id);
     Task<decimal> GetRevenueAsync(DateTime? from = null, DateTime? to = null);
-    Task<List<TopProductDto>> GetTopProductsAsync(int top = 5);
-    Task<SalesStatisticsDto> GetSalesStatisticsAsync();
+    Task<List<TopProductRecord>> GetTopProductsAsync(int top = 5);
+    Task<SalesStatisticsRecord> GetSalesStatisticsAsync();
+    Task<List<SalesHistoryRecord>> GetSalesHistory();
 }

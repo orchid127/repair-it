@@ -71,7 +71,7 @@ public class SaleService : ISaleService
         return await query.SumAsync(s => (decimal?)s.Amount) ?? 0m;
     }
 
-    public async Task<List<TopProductDto>> GetTopProductsAsync(int top = 5)
+    public async Task<List<TopProductRecord>> GetTopProductsAsync(int top = 5)
     {
         List<Sale> sales = await _context.Sales.ToListAsync();
         Dictionary<int, string> computerNames = await _context.Computers
@@ -79,7 +79,7 @@ public class SaleService : ISaleService
 
         return sales
             .GroupBy(s => s.ComputerId)
-            .Select(g => new TopProductDto(
+            .Select(g => new TopProductRecord(
                 g.Key,
                 computerNames.GetValueOrDefault(g.Key, "Inconnu"),
                 g.Count(),
@@ -90,23 +90,39 @@ public class SaleService : ISaleService
             .ToList();
     }
 
-    public async Task<SalesStatisticsDto> GetSalesStatisticsAsync()
+    public async Task<SalesStatisticsRecord> GetSalesStatisticsAsync()
     {
         List<Sale> sales = await _context.Sales.ToListAsync();
 
         if (sales.Count == 0)
         {
-            return new SalesStatisticsDto(0, 0m, 0m, null, null, null);
+            return new SalesStatisticsRecord(0, 0m, 0m, null, null, null);
         }
 
-        List<TopProductDto> bestSellers = await GetTopProductsAsync(1);
+        List<TopProductRecord> bestSellers = await GetTopProductsAsync(1);
 
-        return new SalesStatisticsDto(
+        return new SalesStatisticsRecord(
             TotalSalesCount: sales.Count,
             TotalRevenue: sales.Sum(s => s.Amount),
             AverageSaleAmount: sales.Average(s => s.Amount),
             FirstSaleDate: sales.Min(s => s.SaleDate),
             LastSaleDate: sales.Max(s => s.SaleDate),
             BestSeller: bestSellers.FirstOrDefault());
+    }
+
+    public async Task<List<SalesHistoryRecord>> GetSalesHistory()
+    {
+        return await _context.Sales
+        .Where(sale => sale.Computer != null) // verifie qu'il y a bien un ordinateur vendu
+        .Select(sale => new SalesHistoryRecord(
+            sale.Id,
+            sale.Amount,
+            sale.SaleDate,
+            sale.Computer!.Name ?? "None",
+            sale.Computer.Brand ?? "Unknown brand",
+            sale.Customer!.FirstName ?? "Unkown customer",
+            sale.Customer.LastName ?? "Unkown customer"
+        ))
+        .ToListAsync();
     }
 }
