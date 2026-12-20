@@ -45,12 +45,12 @@ public class SaleController : ControllerBase
         return Created(location, newSale);
     }
 
-    [HttpGet]
+    [HttpGet("history")]
     public async Task<IActionResult> GetSalesHistory()
     {
-        List<Sale> sales = await _saleService.GetSalesHistoryAsync();
-        _logger.LogInformation("Listing {Count} sale(s)", sales.Count);
-        return Ok(sales);
+        var history = await _saleService.GetSalesHistoryAsync();
+        _logger.LogInformation("Listing {Count} sale(s)", history.Count);
+        return Ok(history);
     }
 
     [HttpGet("{id}")]
@@ -115,10 +115,10 @@ public class SaleController : ControllerBase
         return Ok(statistics);
     }
 
-    [HttpGet("history")]
-    public async Task<IActionResult> RenvoyerHistorique()
+    [HttpGet("dashboard")]
+    public async Task<IActionResult> GetDashboardInfo()
     {
-        var history = await _saleService.GetSalesHistoryAsync();
-        return Ok(history);
+        DashboardRecord dashboard = await _saleService.GetDashboardAsync();
+        return Ok(dashboard);
     }
 }

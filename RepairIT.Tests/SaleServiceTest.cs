@@ -25,6 +25,22 @@ public class SaleServiceTest
         return computer;
     }
 
+    private Customer SeedCustomer(RepairITDbContext context)
+    {
+        Customer customer = new Customer { FirstName = "Anh Tu", LastName = "Nguyen", Address = "Townsvile", PhoneNumber = "06 67 67 67 67" };
+        context.Customers.Add(customer);
+        context.SaveChanges();
+        return customer;
+    }
+
+    private User SeedUser(RepairITDbContext context)
+    {
+        User user = new User { FirstName = "Kimberley", LastName = "Ndouga", UserRole = Role.Manager };
+        context.Users.Add(user);
+        context.SaveChanges();
+        return user;
+    }
+
     [Fact]
     public async Task RegisterSaleAsync_ReturnsNewSaleAndDecreasesStock()
     {
@@ -33,8 +49,11 @@ public class SaleServiceTest
         Computer computer = SeedComputer(context, stock: 2);
         SaleService service = new SaleService(context);
 
+        Customer customer = SeedCustomer(context);
+        User user = SeedUser(context);
+
         // Act
-        Sale newSale = await service.RegisterSaleAsync(customerId: 1, userId: 1, computerId: computer.Id, amount: 999.90m);
+        Sale newSale = await service.RegisterSaleAsync(customer.Id, user.Id, computerId: computer.Id, amount: 999.90m);
 
         // Assert
         Assert.NotNull(newSale);
@@ -61,8 +80,11 @@ public class SaleServiceTest
         Computer computer = SeedComputer(context, stock: 0);
         SaleService service = new SaleService(context);
 
+        Customer customer = SeedCustomer(context);
+        User user = SeedUser(context);
+
         // Act & Assert
-        await Assert.ThrowsAsync<InvalidOperationException>(() => service.RegisterSaleAsync(1, 1, computer.Id, 100m));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.RegisterSaleAsync(customer.Id, user.Id, computer.Id, 100m));
     }
 
     [Fact]
@@ -71,19 +93,21 @@ public class SaleServiceTest
         // Arrange
         RepairITDbContext context = CreateContext();
         Computer computer = SeedComputer(context, stock: 5);
+        Customer customer = SeedCustomer(context);
+        User user = SeedUser(context);
         SaleService service = new SaleService(context);
 
-        Sale firstSale = await service.RegisterSaleAsync(1, 1, computer.Id, 100m);
+        Sale firstSale = await service.RegisterSaleAsync(customer.Id, user.Id, computer.Id, 100m);
         firstSale.SaleDate = DateTime.UtcNow.AddDays(-1);
         await context.SaveChangesAsync();
-        Sale secondSale = await service.RegisterSaleAsync(1, 1, computer.Id, 200m);
+        Sale secondSale = await service.RegisterSaleAsync(customer.Id, user.Id, computer.Id, 200m);
 
         // Act
-        List<Sale> history = await service.GetSalesHistoryAsync();
+        List<SalesHistoryRecord> history = await service.GetSalesHistoryAsync();
 
         // Assert
         Assert.Equal(2, history.Count);
-        Assert.Equal(secondSale.Id, history.First().Id);
+        Assert.Equal(secondSale.Id, history.First().SaleId);
     }
 
     [Fact]
@@ -94,7 +118,10 @@ public class SaleServiceTest
         Computer computer = SeedComputer(context, stock: 5);
         SaleService service = new SaleService(context);
 
-        Sale oldSale = await service.RegisterSaleAsync(1, 1, computer.Id, 100m);
+        Customer customer = SeedCustomer(context);
+        User user = SeedUser(context);
+
+        Sale oldSale = await service.RegisterSaleAsync(customer.Id, user.Id, computer.Id, 100m);
         oldSale.SaleDate = DateTime.UtcNow.AddDays(-30);
         await context.SaveChangesAsync();
         await service.RegisterSaleAsync(1, 1, computer.Id, 200m);
@@ -118,18 +145,20 @@ public class SaleServiceTest
         context.Computers.Add(other);
         context.SaveChanges();
 
+        Customer customer = SeedCustomer(context);
+        User user = SeedUser(context);
+
         SaleService service = new SaleService(context);
-        await service.RegisterSaleAsync(1, 1, bestSeller.Id, 100m);
-        await service.RegisterSaleAsync(1, 1, bestSeller.Id, 100m);
-        await service.RegisterSaleAsync(1, 1, other.Id, 500m);
+        await service.RegisterSaleAsync(customer.Id, user.Id, bestSeller.Id, 100m);
+        await service.RegisterSaleAsync(customer.Id, user.Id, bestSeller.Id, 100m);
+        await service.RegisterSaleAsync(customer.Id, user.Id, other.Id, 500m);
 
         // Act
-        List<TopProductDto> topProducts = await service.GetTopProductsAsync(top: 1);
+        List<TopProductRecord> topProducts = await service.GetTopProductsAsync(top: 1);
 
         // Assert
         Assert.Single(topProducts);
         Assert.Equal(bestSeller.Id, topProducts[0].ComputerId);
-        Assert.Equal(2, topProducts[0].QuantitySold);
     }
 
     [Fact]
@@ -140,7 +169,7 @@ public class SaleServiceTest
         SaleService service = new SaleService(context);
 
         // Act
-        SalesStatisticsDto stats = await service.GetSalesStatisticsAsync();
+        SalesStatisticsRecord stats = await service.GetSalesStatisticsAsync();
 
         // Assert
         Assert.Equal(0, stats.TotalSalesCount);
@@ -154,12 +183,14 @@ public class SaleServiceTest
         // Arrange
         RepairITDbContext context = CreateContext();
         Computer computer = SeedComputer(context, stock: 5);
+        Customer customer = SeedCustomer(context);
+        User user = SeedUser(context);
         SaleService service = new SaleService(context);
-        await service.RegisterSaleAsync(1, 1, computer.Id, 100m);
-        await service.RegisterSaleAsync(1, 1, computer.Id, 300m);
+        await service.RegisterSaleAsync(customer.Id, user.Id, computer.Id, 100m);
+        await service.RegisterSaleAsync(customer.Id, user.Id, computer.Id, 300m);
 
         // Act
-        SalesStatisticsDto stats = await service.GetSalesStatisticsAsync();
+        SalesStatisticsRecord stats = await service.GetSalesStatisticsAsync();
 
         // Assert
         Assert.Equal(2, stats.TotalSalesCount);

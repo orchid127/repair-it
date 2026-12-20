@@ -16,6 +16,9 @@ public class SaleService : ISaleService
     public async Task<Sale> RegisterSaleAsync(int customerId, int userId, int computerId, decimal amount)
     {
         Computer? computer = await _context.Computers.FindAsync(computerId);
+        Customer? customer = await _context.Customers.FindAsync(customerId) ?? throw new ArgumentException($"Le client #{customerId} n'existe pas.", nameof(customerId));
+
+        User? user = await _context.Users.FindAsync(userId) ?? throw new ArgumentException($"L'utilisateur #{userId} n'existe pas.", nameof(userId));
 
         if (computer == null)
         {
@@ -32,7 +35,10 @@ public class SaleService : ISaleService
             Amount = amount,
             CustomerId = customerId,
             UserId = userId,
-            ComputerId = computerId
+            ComputerId = computerId,
+            Customer = customer,
+            User = user,
+            Computer = computer
         };
 
         computer.Stock -= 1;
@@ -42,11 +48,20 @@ public class SaleService : ISaleService
         return newSale;
     }
 
-    public async Task<List<Sale>> GetSalesHistoryAsync()
+    public async Task<List<SalesHistoryRecord>> GetSalesHistoryAsync()
     {
         return await _context.Sales
-            .OrderByDescending(s => s.SaleDate)
-            .ToListAsync();
+        .OrderByDescending(s => s.SaleDate)
+        .Select(sale => new SalesHistoryRecord(
+            sale.Id,
+            sale.Amount,
+            sale.SaleDate,
+            sale.Computer != null ? sale.Computer.Name ?? "None" : "None",
+            sale.Computer != null ? sale.Computer.Brand ?? "Unknown brand" : "Unknown brand",
+            sale.Customer != null ? sale.Customer.FirstName ?? "Unknown customer" : "Unknown customer",
+            sale.Customer != null ? sale.Customer.LastName ?? "Unknown customer" : "Unknown customer"
+        ))
+        .ToListAsync();
     }
 
     public async Task<Sale?> FindSaleByIdAsync(int id)
@@ -110,19 +125,13 @@ public class SaleService : ISaleService
             BestSeller: bestSellers.FirstOrDefault());
     }
 
-    public async Task<List<SalesHistoryRecord>> GetSalesHistory()
+    public async Task<DashboardRecord> GetDashboardAsync(int recentAmount = 10)
     {
-        return await _context.Sales
-        .Where(sale => sale.Computer != null) // verifie qu'il y a bien un ordinateur vendu
-        .Select(sale => new SalesHistoryRecord(
-            sale.Id,
-            sale.Amount,
-            sale.SaleDate,
-            sale.Computer!.Name ?? "None",
-            sale.Computer.Brand ?? "Unknown brand",
-            sale.Customer!.FirstName ?? "Unkown customer",
-            sale.Customer.LastName ?? "Unkown customer"
-        ))
-        .ToListAsync();
+        decimal totalRevenue = await GetRevenueAsync();
+        List<TopProductRecord> topProducts = await GetTopProductsAsync();
+        List<SalesHistoryRecord> recentSales = (await GetSalesHistoryAsync()).Take(recentAmount).ToList();
+        List<SalesHistoryRecord> allSales = (await GetSalesHistoryAsync()).ToList();
+        SalesStatisticsRecord stats = await GetSalesStatisticsAsync();
+        return new DashboardRecord(totalRevenue, topProducts, recentSales, allSales, stats);
     }
 }
