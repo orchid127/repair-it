@@ -13,7 +13,7 @@ La solution `RepairIT.slnx` regroupe :
 | `RepairIT.UsersService` | webapi | Gestion des utilisateurs internes (gestionnaires / administrateurs) |
 | `RepairIT.CustomersService` | webapi | Gestion des clients externes |
 | `RepairIT.RepairService` | webapi | Gestion des réparations (enregistrement, clôture, archivage) |
-| `RepairIT.SalesService` | webapi | Gestion des ventes (enregistrement, historique, chiffre d'affaires, top produits, statistiques) |
+| `RepairIT.SalesService` | webapi | Gestion des ventes (enregistrement, historique, chiffre d'affaires, top produits, statistiques, tableau de bord) |
 | `RepairIT.AuthentificationService` | webapi | Authentification *(à venir, Keycloak)* |
 | `RepairIT.Client` | Blazor WASM | Interface front *(à venir)* |
 | `RepairIT.Tests` | xUnit | Tests unitaires des services (EF Core InMemory) |
@@ -55,15 +55,16 @@ Enums :
 | Fonctionnalité | Endpoint |
 |---|---|
 | Enregistrer une vente | `POST /api/sales?customerId=&userId=&computerId=&amount=` |
-| Historique des ventes | `GET /api/sales` |
+| Historique des ventes | `GET /api/history` |
 | Détail d'une vente | `GET /api/sales/{id}` |
 | Afficher le chiffre d'affaires | `GET /api/sales/revenue?from=&to=` |
 | Exporter le chiffre d'affaires (CSV) | `GET /api/sales/revenue/export?from=&to=` |
 | Afficher le top des produits vendus | `GET /api/sales/top-products?top=` |
 | Exporter le top des produits vendus (CSV) | `GET /api/sales/top-products/export?top=` |
-| Statistiques de ventes (tableau de bord) | `GET /api/sales/statistics` |
+| Statistiques de ventes | `GET /api/sales/statistics` |
+| Tableau de bord | `GET /api/sales/dashboard` |
 
-L'enregistrement d'une vente vérifie que l'ordinateur existe et qu'il est en stock (`Computer.Stock`), puis décrémente le stock de 1. Le nombre de produits affichés par défaut pour le top des ventes est paramétrable via `SalesSettings:DefaultTopProductsCount` dans `appsettings.json`.
+L'enregistrement d'une vente vérifie que l'utilisateur, le client et l'ordinateur associés à la vente existent, et que ce dernier est en stock (`Computer.Stock`), puis décrémente le stock de 1. Le nombre de produits affichés par défaut pour le top des ventes est paramétrable via `SalesSettings:DefaultTopProductsCount` dans `appsettings.json`.
 
 Le service est entièrement asynchrone (`async`/`await`) et s'appuie sur LINQ (EF Core côté base de données, puis `GroupBy`/`Sum`/`Average` en mémoire pour agréger le top des produits et les statistiques).
 
